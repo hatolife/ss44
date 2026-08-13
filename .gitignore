@@ -1,0 +1,18 @@
+# Local development checkouts and agent metadata
+/.agents/
+/.codex/
+/vial-qmk/
+
+# KiCad local state and autosave files
+*.kicad_prl
+*.lck
+.history/
+
+# OS/download metadata
+.DS_Store
+*:Zone.Identifier
+
+# Build output (the released UF2 in firmware/ is intentionally tracked)
+.build/
+*.elf
+*.map
