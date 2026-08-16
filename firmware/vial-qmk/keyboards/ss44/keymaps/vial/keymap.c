@@ -22,8 +22,8 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     ),
 
     [_LOWER] = LAYOUT_split_3x6_4(
-        JP_1,    JP_2,    JP_3,    JP_4,    JP_5,    _______,    _______, JP_6,    JP_7,    JP_8,    JP_9,    JP_0,
-        JP_EXLM, JP_DQUO, JP_HASH, JP_DLR,  JP_PERC, _______,    _______, JP_AMPR, JP_QUOT, JP_LPRN, JP_RPRN, JP_ASTR,
+        JP_1,    JP_2,    JP_3,    JP_4,    JP_5,    JP_TILD,    _______, JP_6,    JP_7,    JP_8,    JP_9,    JP_0,
+        JP_EXLM, JP_DQUO, JP_HASH, JP_DLR,  JP_PERC, JP_CIRC,    _______, JP_AMPR, JP_QUOT, JP_LPRN, JP_RPRN, JP_ASTR,
         JP_LCBR, JP_RCBR, KC_NO,   C(KC_INS), S(KC_INS), _______,
                                                                 _______, JP_LBRC, JP_RBRC, KC_NO,   KC_NO,   JP_YEN,
                           _______, _______, _______, _______,    _______, KC_BSPC, KC_ENT,  KC_DEL
