@@ -1,27 +1,8 @@
 #pragma once
-#include "board.hpp"
-#include <matrix.hpp>
-#include <protocol.hpp>
+#include "slave.hpp"
 #include <layer_tap.hpp>
 #include <keyboard_hid.hpp>
 namespace ss44 {
-using Frame=keycore::SplitFrame<KeysPerSide>;
-class Slave {
-	std::array<keycore::Debounce,KeysPerSide> debounce_{};
-	keycore::Matrix matrix_{MatrixMap.data(),debounce_.data(),Rows,Cols,KeysPerSide};
-	Frame::Keys keys_{};
-public:
-	Slave()=default;
-	Slave(const Slave&)=delete;
-	Slave& operator=(const Slave&)=delete;
-	template<class Select,class Read,class End> void scan(std::uint32_t now,std::uint32_t delay,Select select,Read read,End end){
-		matrix_.scan(now,delay,select,read,end,[&](keycore::Event e){ keys_[e.key]=e.down; });
-	}
-	bool respond(const Frame& request,Frame& reply) const{
-		if(request.kind!=keycore::SplitKind::Poll){ return false; }
-		reply=Frame{}; reply.kind=keycore::SplitKind::State; reply.sequence=request.sequence; reply.keys=keys_; return true;
-	}
-};
 class Master {
 	struct Resolve { Master* self; keycore::Action operator()(std::size_t i) const{ return self->layers_.resolve(i); } };
 	struct Emit { Master* self; void operator()(keycore::Action a,bool down) const{ self->layers_.hold(a.layer,down); self->hid_.apply(a,down); self->reports_.push(self->hid_.report()); } };
@@ -42,6 +23,7 @@ public:
 	}
 	bool poll(std::uint32_t now,Frame& request){ return link_.poll(now,request); }
 	bool receive(const Frame& frame,std::uint32_t now){ return link_.receive(frame,now,[&](keycore::Event e){ engine_.event(e); }); }
+	void remote(keycore::Event e){ if(e.key>=KeysPerSide && e.key<KeyCount){ engine_.event(e); } }
 	void tick(std::uint32_t now){ link_.tick(now,[&](keycore::Event e){ engine_.event(e); }); engine_.tick(now); }
 	keycore::Report report() const{ return hid_.report(); }
 	keycore::ReportQueue& reports(){ return reports_; }

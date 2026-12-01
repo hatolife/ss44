@@ -7,3 +7,8 @@ add_executable(ss44_host_test test.cpp)
 target_link_libraries(ss44_host_test PRIVATE keycore::matrix keycore::split keycore::mod_tap keycore::layer_tap keycore::keyboard_hid)
 enable_testing()
 add_test(NAME ss44_host COMMAND ss44_host_test)
+
+add_executable(ss44_gpio_test test_board_gpio.cpp)
+target_include_directories(ss44_gpio_test PRIVATE fake)
+target_link_libraries(ss44_gpio_test PRIVATE keycore::matrix keycore::split keycore::mod_tap keycore::layer_tap keycore::keyboard_hid)
+add_test(NAME ss44_gpio COMMAND ss44_gpio_test)
