@@ -16,7 +16,7 @@ MatrixGpio gpio;
 // PIO0は上流認証側のWS2812 LEDが使用するため、左右通信をPIO1に分離する。
 PioHalfDuplex port(pio1,SplitPin,0,1);
 DynamicKeymap dynamic(map.data(),KeyCount,Layers);
-Configuration config(dynamic);
+Configuration config(dynamic,BoardId);
 ConfigFeature feature(config);
 bool initialized=false, connected=false, linkOk=false;
 bool online(){ return initialized && connected && tud_mounted() && !tud_suspended() && ITF_HID_KB!=0xff; }

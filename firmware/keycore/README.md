@@ -2,7 +2,7 @@
 
 KeyCoreを外部プロジェクトとして利用するホスト・実機向け試作。従来のVial-QMKソース・UF2・基板は変更しない。新しいmaster/slaveはまだ実機未試験。
 
-KeyCore参照版: 596132df4112016c6f43aa9df68e288b3105862e。別途取得してKEYCORE_ROOTで指定する。
+KeyCore参照版: 53367a64eb1f5b1421b626618d9ba4f259db4623。別途取得してKEYCORE_ROOTで指定する。
 
 ```sh
 cmake -S firmware/keycore -B build/keycore-host -G Ninja -DKEYCORE_ROOT=/path/to/keycore
@@ -10,7 +10,7 @@ cmake --build build/keycore-host
 ctest --test-dir build/keycore-host --output-on-failure
 ```
 
-左はキーID0–21、右は22–43。各4行6列、親指行col4/5は不在。Vialの8行行優先インポート順と一致する。GPIOは既存keyboard.jsonに基づく。ボードID 0x53533434 は暫定。物理GPIO走査、GP29半二重PIO1、左/右別ファームウェアを試作。
+左はキーID0–21、右は22–43。各4行6列、親指行col4/5は不在。Vialの8行行優先インポート順と一致する。GPIOは既存keyboard.jsonに基づく。ボードID 0x53533434 を設定HIDの読取コマンドで返す。物理GPIO走査、GP29半二重PIO1、左/右別ファームウェアを試作。
 
 Pico試作のGP5設定許可はSS44では列GPIOと衝突するため流用しない。認証承認候補は左の物理BOOTSEL。設定許可はローカル物理入力で別途設計する。現時点では設定HIDを読み取り専用にする。遠隔キーから認証操作を生成しない。TRRSの通電中挿抜は禁止。
 
@@ -18,7 +18,7 @@ Pico試作のGP5設定許可はSS44では列GPIOと衝突するため流用し�
 
 KeyCore側チケット: https://github.com/hatolife/keycore/blob/main/issue/0019-ss44-consumer.md
 
-## RP2040-Zero向け生成（未確認）
+## RP2040-Zero向け生成
 
 KeyCore側で固定上流を取得した上で、次の構成で生成する。左 masterは認証・キーボード・設定HID、右 slaveは走査と左右通信だけ。UART標準出力はGP0/1のマトリクスとの競合を避けるため無効化。GPIO行の待ち30us、デバウンス50ms、Tap/Hold 300ms、単線38400baudは暫定。公開既定配列を変換し、マウスとQK_BOOTは無効化する。個人設定は含まない。
 
@@ -28,4 +28,4 @@ cmake -S firmware/keycore/slave -B build/keycore-slave -G Ninja -DPICO_BOARD=wav
 cmake --build build/keycore-slave
 ```
 
-新規GPIO/既定配列モック試験: GCC/Clang C++14 ASan/UBSan各1/1 PASS。行のHi-Z、欠損セル、JIS割当、遠隔キーID境界を検証。実ARM生成と最終実機試験は未実施。
+新規GPIO/既定配列モック試験: GCC/Clang C++14 ASan/UBSan各1/1 PASS。行のHi-Z、欠損セル、JIS割当、遠隔キーID境界を検証。前版の実ARM生成は成功（KeyCore run 46710025169）。今回のBoard ID変更後は再生成待ち。最終実機試験は未実施。
