@@ -29,3 +29,7 @@ cmake --build build/keycore-slave
 ```
 
 新規GPIO/既定配列モック試験: GCC/Clang C++14 ASan/UBSan各1/1 PASS。行のHi-Z、欠損セル、JIS割当、遠隔キーID境界を検証。前版の実ARM生成は成功（KeyCore run 46710025169）。今回のBoard ID変更後は再生成待ち。最終実機試験は未実施。
+
+## 設定HIDの接続世代管理
+
+KeyCoreのkeycore_usb_generationを使用し、USBリセット・切断・サスペンド等で保留応答を失効させる。再接続は通常タスクで確定し、HIDコールバックからは復旧しない。読み取り専用を維持する。新規ConfigSession単体試験はGCC/Clang C++14 ASan/UBSan各PASS。master.cppへの統合ARM生成・実USBは未確認。物理設定許可・左右入力停止・Flash書込みは未実装。従来のVial/PCB/mainは変更しない。
