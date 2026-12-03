@@ -51,3 +51,5 @@ ConfigPermissionは既存SettingGateを利用し、接続世代変更・認証bu
 GPIO接続時は上流phy_init/led_init後に、回路図・実配線・phy_data.led_gpio_present/led_gpio・現在のGPIO機能・方向・pull状態の検査を行い、競合時はGPIOに触れずUnavailableを返す。上流の認証物理承認（QSPI BOOTSEL）やマトリクス、遠隔キーとは独立させる。認証状態を監視して失効を見落とさないこと。5msは保守的な試作値で、実機応答性の確認が必要。
 
 ConfigGpioはGPIO所有を抽象化し、競合・初期所有不可・初期化失敗・所有喪失時に起動中の再取得を禁止する。模擬Port+実ConfigPermissionを用いたGCC/Clang C++14 ASan/UBSan試験各PASS。実GP8接続は後続。
+
+RP2040用ConfigGpioPortを追加。GP8の機能選択・SIO方向・入力有効・pull状態・LED互換判定を検査する。所有不能時はGPIOを変更しない。実SDKの固定ヘッダーに存在するレジスタ/APIと一致を確認し、模擬レジスタ上でGCC/Clang ASan/UBSan各PASS。ARMへの接続は未実施。
