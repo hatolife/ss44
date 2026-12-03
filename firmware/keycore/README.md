@@ -42,4 +42,4 @@ Master::inputsReleasedを追加。走査未実施・5ms超の走査空白・生�
 
 ## 右側生入力の安定解放証拠（任意v2）
 
-ScanQuietを左右で共用し、右側の走査鮮度・デバウンス前の押下・安定解放時間を確認する。slaveはv1/v2双方のPollに対応し、v2だけに生入力解放証拠を返す。masterは既定v1、SS44_SPLIT_RAW_EVIDENCEの明示CMake指定でのみv2を要求する。v2 masterは新slaveとの組み合わせが必要。Infoのidleは右側生入力証拠、左側入力停止、HID IN完了と認証busyを確認するが、writeAllowedは常にfalse。Flash・物理許可は未接続。右側証拠は過去の観測であり、物理Flash消去中の即時状態を保証しない。GCC/Clang C++14 ASan/UBSanで入力停止・右側証拠統合各2/2 PASS（計4実行）。master/slave実ARM生成は未確認。
+ScanQuietを左右で共用し、右側の走査鮮度・デバウンス前の押下・安定解放時間を確認する。slaveはv1/v2双方のPollに対応し、v2だけに生入力解放証拠を返す。masterは既定v1、KEYCORE_SPLIT_RAW_EVIDENCEの明示CMake指定でのみv2を要求する。v2 masterは新slaveとの組み合わせが必要。Infoのidleは右側生入力証拠、左側入力停止、HID IN完了と認証busyを確認するが、writeAllowedは常にfalse。Flash・物理許可は未接続。右側証拠は過去の観測であり、物理Flash消去中の即時状態を保証しない。GCC/Clang C++14 ASan/UBSanで入力停止・右側証拠統合各2/2 PASS（計4実行）。master/slave実ARM生成は未確認。
