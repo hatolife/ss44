@@ -43,3 +43,9 @@ Master::inputsReleasedを追加。走査未実施・5ms超の走査空白・生�
 ## 右側生入力の安定解放証拠（任意v2）
 
 ScanQuietを左右で共用し、右側の走査鮮度・デバウンス前の押下・安定解放時間を確認する。slaveはv1/v2双方のPollに対応し、v2だけに生入力解放証拠を返す。masterは既定v1、KEYCORE_SPLIT_RAW_EVIDENCEの明示CMake指定でのみv2を要求する。v2 masterは新slaveとの組み合わせが必要。Infoのidleは右側生入力証拠、左側入力停止、HID IN完了と認証busyを確認するが、writeAllowedは常にfalse。Flash・物理許可は未接続。右側証拠は過去の観測であり、物理Flash消去中の即時状態を保証しない。GCC/Clang C++14 ASan/UBSanで入力停止・右側証拠統合各2/2 PASS（計4実行）。master/slave実ARM生成は未確認。
+
+## 物理設定許可の状態管理（準備）
+
+ConfigPermissionは既存SettingGateを利用し、接続世代変更・認証busy・GPIO所有喪失・走査間隔5ms超で許可を破棄。再度20ms以上の安定解放→安定押下を要求する。ConfigPinStateはローカル専用GPIOの所有確認済み実測値のみとし、USB要求や左右フレームで生成しない。GP8候補をまだ初期化せず、HID書込みは常に拒否する。GCC/Clang C++14厳格警告+ASan/UBSan各PASS、既存SettingGateを含む依存3ヘッダーのblob照合済み。
+
+GPIO接続時は上流phy_init/led_init後に、回路図・実配線・phy_data.led_gpio_present/led_gpio・現在のGPIO機能・方向・pull状態の検査を行い、競合時はGPIOに触れずUnavailableを返す。上流の認証物理承認（QSPI BOOTSEL）やマトリクス、遠隔キーとは独立させる。認証状態を監視して失効を見落とさないこと。5msは保守的な試作値で、実機応答性の確認が必要。
