@@ -16,3 +16,7 @@ add_test(NAME ss44_gpio COMMAND ss44_gpio_test)
 add_executable(ss44_config_session_test test_config_session.cpp)
 target_compile_features(ss44_config_session_test PRIVATE cxx_std_14)
 add_test(NAME ss44_config_session COMMAND ss44_config_session_test)
+
+add_executable(ss44_input_stop_test test_input_stop.cpp)
+target_link_libraries(ss44_input_stop_test PRIVATE keycore::matrix keycore::split keycore::layer_tap keycore::keyboard_hid)
+add_test(NAME ss44_input_stop COMMAND ss44_input_stop_test)

@@ -33,3 +33,9 @@ cmake --build build/keycore-slave
 ## 設定HIDの接続世代管理
 
 KeyCoreのkeycore_usb_generationを使用し、USBリセット・切断・サスペンド等で保留応答を失効させる。再接続は通常タスクで確定し、HIDコールバックからは復旧しない。読み取り専用を維持する。新規ConfigSession単体試験はGCC/Clang C++14 ASan/UBSan各PASS。master.cppへの統合ARM生成・実USBは未確認。物理設定許可・左右入力停止・Flash書込みは未実装。従来のVial/PCB/mainは変更しない。
+
+## 設定変更に必要な入力停止判定（準備）
+
+Master::inputsReleasedを追加。走査未実施・5ms超の走査空白・生入力/安定押下・安定解放時間不足・左右Tap/Hold残留・未送信レポート・非空HID状態・右側解放証拠不足を拒否する。右側生入力の証拠、USB IN完了、認証busyと物理許可は別途必要であり、まだHIDの書込み許可に接続しない。GCC/Clang C++14厳格警告、ASan/UBSanで実runtime.hppの新規単体試験各PASS。5msは暫定の保守的上限で、実機走査間隔は未評価。
+
+回路図U1 GP8は未接続候補。GP6/7はSDK既定I2C、GP10–13は既定SPI、GP16はWS2812、GP0–5/15/26–29はマトリクス/左右通信に使用。GP8は候補に留め、動的LED GPIO設定との競合や実機の配線を検証するまで有効化しない。認証用BOOTSELを設定許可に流用しない。通常版は読み取り専用のまま。
