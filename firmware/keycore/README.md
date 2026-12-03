@@ -49,3 +49,5 @@ ScanQuietを左右で共用し、右側の走査鮮度・デバウンス前の�
 ConfigPermissionは既存SettingGateを利用し、接続世代変更・認証busy・GPIO所有喪失・走査間隔5ms超で許可を破棄。再度20ms以上の安定解放→安定押下を要求する。ConfigPinStateはローカル専用GPIOの所有確認済み実測値のみとし、USB要求や左右フレームで生成しない。GP8候補をまだ初期化せず、HID書込みは常に拒否する。GCC/Clang C++14厳格警告+ASan/UBSan各PASS、既存SettingGateを含む依存3ヘッダーのblob照合済み。
 
 GPIO接続時は上流phy_init/led_init後に、回路図・実配線・phy_data.led_gpio_present/led_gpio・現在のGPIO機能・方向・pull状態の検査を行い、競合時はGPIOに触れずUnavailableを返す。上流の認証物理承認（QSPI BOOTSEL）やマトリクス、遠隔キーとは独立させる。認証状態を監視して失効を見落とさないこと。5msは保守的な試作値で、実機応答性の確認が必要。
+
+ConfigGpioはGPIO所有を抽象化し、競合・初期所有不可・初期化失敗・所有喪失時に起動中の再取得を禁止する。模擬Port+実ConfigPermissionを用いたGCC/Clang C++14 ASan/UBSan試験各PASS。実GP8接続は後続。

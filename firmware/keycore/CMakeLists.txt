@@ -28,3 +28,7 @@ add_test(NAME ss44_raw_release COMMAND ss44_raw_release_test)
 add_executable(ss44_config_permission_test test_config_permission.cpp)
 target_link_libraries(ss44_config_permission_test PRIVATE keycore::configuration)
 add_test(NAME ss44_config_permission COMMAND ss44_config_permission_test)
+
+add_executable(ss44_config_gpio_test test_config_gpio.cpp)
+target_link_libraries(ss44_config_gpio_test PRIVATE keycore::configuration)
+add_test(NAME ss44_config_gpio COMMAND ss44_config_gpio_test)
