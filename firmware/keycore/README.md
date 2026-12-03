@@ -53,3 +53,7 @@ GPIO接続時は上流phy_init/led_init後に、回路図・実配線・phy_data
 ConfigGpioはGPIO所有を抽象化し、競合・初期所有不可・初期化失敗・所有喪失時に起動中の再取得を禁止する。模擬Port+実ConfigPermissionを用いたGCC/Clang C++14 ASan/UBSan試験各PASS。実GP8接続は後続。
 
 RP2040用ConfigGpioPortを追加。GP8の機能選択・SIO方向・入力有効・pull状態・LED互換判定を検査する。所有不能時はGPIOを変更しない。実SDKの固定ヘッダーに存在するレジスタ/APIと一致を確認し、模擬レジスタ上でGCC/Clang ASan/UBSan各PASS。ARMへの接続は未実施。
+
+## 実験RAM設定版
+
+KEYCORE_EXTERNAL_RAM_CONFIG=1とKEYCORE_SPLIT_RAW_EVIDENCE=1、予約領域指定を組み合わせた版だけ、GP8専用入力と単一キーRAM設定を有効にする。実際のSET_REPORT受信完了証拠を一度だけ消費し、IRQ停止区間内で物理許可・入力停止・USB保留イベント・認証状態を確認する。通常版は読み取り専用、一括設定/Flash保存は未接続。実ボードmaster.cppとKeyCore USBフックを模擬GPIO/PIO/USBに接続したGCC/Clang C++14 ASan/UBSan試験各PASS。実配線・実機・ARM生成は未確認。専用スイッチの配線を行う前に基板実装とLED設定を確認すること。

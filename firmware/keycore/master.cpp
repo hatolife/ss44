@@ -7,6 +7,18 @@
 #include <bus.hpp>
 #include <feature.hpp>
 #include <tusb.h>
+#ifdef SS44_RAM_CONFIG_PREVIEW
+#ifndef SS44_SPLIT_RAW_EVIDENCE
+#error SS44 RAM configuration requires split v2 evidence
+#endif
+#include "config_gpio_pico.hpp"
+#include <usb_save_hooks.h>
+#include <hardware/sync.h>
+#include <hardware/structs/usb.h>
+#include <hardware/regs/usb.h>
+extern "C" uint8_t ITF_CONFIG;
+extern "C" bool is_req_button_pending(void);
+#endif
 using namespace keycore;
 using namespace ss44;
 extern "C" uint8_t ITF_HID_KB;
@@ -23,6 +35,16 @@ Configuration config(dynamic,BoardId);
 ConfigFeature feature(config);
 ConfigSession session;
 bool initialized=false, linkOk=false;
+#ifdef SS44_RAM_CONFIG_PREVIEW
+ConfigGpioPort configPort;
+ConfigGpio<ConfigGpioPort> configGpio(configPort);
+ConfigPermission permission;
+struct InterruptLock {
+	const std::uint32_t state=save_and_disable_interrupts();
+	~InterruptLock(){ restore_interrupts(state); }
+};
+bool authIdle(){ return !is_busy() && !is_req_button_pending(); }
+#endif
 #ifdef SS44_SPLIT_RAW_EVIDENCE
 constexpr bool RequestRawEvidence=true;
 #else
@@ -32,13 +54,28 @@ auto& splitBus(){
 	static SplitBusMaster<KeysPerSide,PioHalfDuplex> bus(port,KeysPerSide,12,2,8,24,60,get_rand_32(),RequestRawEvidence);
 	return bus;
 }
-// 読取り専用のInfoで入力停止候補を通知する。保存許可そのものではない。
+// 入力停止候補を通知する。Flash保存許可そのものではない。
 bool inputsIdle(std::uint32_t now){
 	return linkOk && !is_busy() && tud_hid_n_ready(ITF_HID_KB) && master.inputsReleased(now,splitBus().remoteRawReleased(now));
 }
 bool available(){ return initialized && tud_mounted() && !tud_suspended() && ITF_HID_KB!=0xff; }
-void resetFeature(){ feature.reset(); }
+void resetFeature(){
+	feature.reset();
+#ifdef SS44_RAM_CONFIG_PREVIEW
+	permission.reset();
+#endif
+}
 bool syncSession(){ return session.sync(keycore_usb_generation(),available(),resetFeature); }
+#ifdef SS44_RAM_CONFIG_PREVIEW
+bool samplePermission(std::uint32_t now){
+	if(!syncSession() || !authIdle()){ permission.reset(); return false; }
+	return permission.sample(keycore_usb_generation(),true,true,configGpio.sample(),now);
+}
+// IRQ未処理の新しい通信を検出する。SOF単独は設定変更を妨げない。
+bool usbQuiet(){
+	return !tud_task_event_ready() && !(usb_hw->ints & ~USB_INTS_DEV_SOF_BITS) && !(usb_hw->sie_status & (USB_SIE_STATUS_SETUP_REC_BITS | USB_SIE_STATUS_BUS_RESET_BITS | USB_SIE_STATUS_SUSPENDED_BITS)) && !usb_hw->buf_status;
+}
+#endif
 }
 extern "C" void keycore_keyboard_task(void){
 	if(!initialized){ gpio.init(); linkOk=port.init(38400); initialized=true; }
@@ -51,13 +88,25 @@ extern "C" void keycore_keyboard_task(void){
 	auto& queue=master.reports();
 	if(session.connect(available(),resetFeature)){ queue.resync(); }
 	if(!syncSession()){ return; }
+#ifdef SS44_RAM_CONFIG_PREVIEW
+	(void)samplePermission(to_ms_since_boot(get_absolute_time()));
+#endif
 	const auto* r=queue.front();
 	if(r && tud_hid_n_ready(ITF_HID_KB) && tud_hid_n_keyboard_report(ITF_HID_KB,0,r->mods,r->keys.data())){ queue.pop(); }
 }
-// 設定許可の専用物理入力が未確定のため、この試作では読み取り専用とする。
+// 明示実験版だけRAMの単一設定変更を許す。Flash保存と一括適用は未接続。
 extern "C" void keycore_config_set(const uint8_t* data,uint16_t size){
+#ifdef SS44_RAM_CONFIG_PREVIEW
+	InterruptLock lock;
+	if(!keycore_usb_set_consume(ITF_CONFIG,size) || !syncSession()){ resetFeature(); return; }
+	const auto now=to_ms_since_boot(get_absolute_time());
+	const bool allowed=samplePermission(now);
+	const bool idle=authIdle() && inputsIdle(now) && usbQuiet();
+	feature.set(data,size,allowed,idle);
+#else
 	if(!syncSession()){ return; }
 	feature.set(data,size,false,inputsIdle(to_ms_since_boot(get_absolute_time())));
+#endif
 	syncSession();
 }
 extern "C" uint16_t keycore_config_get(uint8_t* data,uint16_t size){
