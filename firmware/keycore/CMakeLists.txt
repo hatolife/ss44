@@ -20,3 +20,7 @@ add_test(NAME ss44_config_session COMMAND ss44_config_session_test)
 add_executable(ss44_input_stop_test test_input_stop.cpp)
 target_link_libraries(ss44_input_stop_test PRIVATE keycore::matrix keycore::split keycore::layer_tap keycore::keyboard_hid)
 add_test(NAME ss44_input_stop COMMAND ss44_input_stop_test)
+
+add_executable(ss44_raw_release_test test_raw_release.cpp)
+target_link_libraries(ss44_raw_release_test PRIVATE keycore::matrix keycore::split keycore::layer_tap keycore::keyboard_hid)
+add_test(NAME ss44_raw_release COMMAND ss44_raw_release_test)

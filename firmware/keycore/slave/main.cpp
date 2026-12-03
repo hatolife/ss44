@@ -11,7 +11,7 @@ void run(){
 	SplitBusSlave<KeysPerSide,PioHalfDuplex> bus(port,2,12);
 	while(true){
 		const auto now=to_ms_since_boot(get_absolute_time());
-		gpio.scan(slave,now,50); bus.step(now,slave.keys()); sleep_us(50);
+		gpio.scan(slave,now,50); bus.step(now,slave.keys(),slave.rawReleased(to_ms_since_boot(get_absolute_time()))); sleep_us(50);
 	}
 }
 int main(){ run(); return 1; }

@@ -39,3 +39,7 @@ KeyCoreのkeycore_usb_generationを使用し、USBリセット・切断・サス
 Master::inputsReleasedを追加。走査未実施・5ms超の走査空白・生入力/安定押下・安定解放時間不足・左右Tap/Hold残留・未送信レポート・非空HID状態・右側解放証拠不足を拒否する。右側生入力の証拠、USB IN完了、認証busyと物理許可は別途必要であり、まだHIDの書込み許可に接続しない。GCC/Clang C++14厳格警告、ASan/UBSanで実runtime.hppの新規単体試験各PASS。5msは暫定の保守的上限で、実機走査間隔は未評価。
 
 回路図U1 GP8は未接続候補。GP6/7はSDK既定I2C、GP10–13は既定SPI、GP16はWS2812、GP0–5/15/26–29はマトリクス/左右通信に使用。GP8は候補に留め、動的LED GPIO設定との競合や実機の配線を検証するまで有効化しない。認証用BOOTSELを設定許可に流用しない。通常版は読み取り専用のまま。
+
+## 右側生入力の安定解放証拠（任意v2）
+
+ScanQuietを左右で共用し、右側の走査鮮度・デバウンス前の押下・安定解放時間を確認する。slaveはv1/v2双方のPollに対応し、v2だけに生入力解放証拠を返す。masterは既定v1、SS44_SPLIT_RAW_EVIDENCEの明示CMake指定でのみv2を要求する。v2 masterは新slaveとの組み合わせが必要。Infoのidleは右側生入力証拠、左側入力停止、HID IN完了と認証busyを確認するが、writeAllowedは常にfalse。Flash・物理許可は未接続。右側証拠は過去の観測であり、物理Flash消去中の即時状態を保証しない。GCC/Clang C++14 ASan/UBSanで入力停止・右側証拠統合各2/2 PASS（計4実行）。master/slave実ARM生成は未確認。
